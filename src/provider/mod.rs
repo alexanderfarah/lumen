@@ -34,9 +34,9 @@ pub struct LumenProvider {
     provider_name: String,
 }
 
-/// Provider configuration for custom endpoint providers (OpenCode Zen, OpenRouter, Vercel)
+/// Provider configuration for OpenAI-compatible endpoints.
 struct CustomProviderConfig {
-    endpoint: &'static str,
+    endpoint: String,
     env_key: &'static str,
     adapter_kind: AdapterKind,
 }
@@ -46,30 +46,41 @@ impl LumenProvider {
         provider_type: ProviderType,
         api_key: Option<String>,
         model: Option<String>,
+        endpoint: Option<String>,
     ) -> Result<Self, LumenError> {
         let (backend, provider_name) = match provider_type {
-            // Custom endpoint providers (OpenCode Zen, OpenRouter, Vercel) - use ServiceTargetResolver
-            ProviderType::OpencodeZen | ProviderType::Openrouter | ProviderType::Vercel | ProviderType::Groq => {
+            // OpenAI-compatible providers use ServiceTargetResolver.
+            ProviderType::Bonsai
+            | ProviderType::OpencodeZen
+            | ProviderType::Openrouter
+            | ProviderType::Vercel
+            | ProviderType::Groq => {
                 let defaults = ProviderInfo::for_provider(provider_type);
                 let config = match provider_type {
+                    ProviderType::Bonsai => CustomProviderConfig {
+                        endpoint: endpoint
+                            .filter(|value| !value.trim().is_empty())
+                            .unwrap_or_else(|| "http://127.0.0.1:8080/v1/".to_string()),
+                        env_key: defaults.env_key,
+                        adapter_kind: AdapterKind::OpenAI,
+                    },
                     ProviderType::OpencodeZen => CustomProviderConfig {
-                        endpoint: "https://opencode.ai/zen/v1/",
+                        endpoint: "https://opencode.ai/zen/v1/".to_string(),
                         env_key: defaults.env_key,
                         adapter_kind: AdapterKind::OpenAI,
                     },
                     ProviderType::Openrouter => CustomProviderConfig {
-                        endpoint: "https://openrouter.ai/api/v1/",
+                        endpoint: "https://openrouter.ai/api/v1/".to_string(),
                         env_key: defaults.env_key,
                         adapter_kind: AdapterKind::OpenAI,
                     },
                     ProviderType::Vercel => CustomProviderConfig {
-                        // Trailing slash is required for URL joining to work correctly
-                        endpoint: "https://ai-gateway.vercel.sh/v1/",
+                        endpoint: "https://ai-gateway.vercel.sh/v1/".to_string(),
                         env_key: defaults.env_key,
                         adapter_kind: AdapterKind::OpenAI,
                     },
                     ProviderType::Groq => CustomProviderConfig {
-                        endpoint: "https://api.groq.com/openai/v1/",
+                        endpoint: "https://api.groq.com/openai/v1/".to_string(),
                         env_key: defaults.env_key,
                         adapter_kind: AdapterKind::OpenAI,
                     },
@@ -78,22 +89,23 @@ impl LumenProvider {
 
                 let model = model.unwrap_or_else(|| defaults.default_model.to_string());
                 let model_for_resolver = model.clone();
-
-                // Get API key from CLI/config or environment
-                let auth_env_key = config.env_key;
-                if let Some(key) = api_key {
-                    std::env::set_var(auth_env_key, key);
-                }
-
-                let endpoint = config.endpoint;
+                let auth = if config.env_key.is_empty() {
+                    AuthData::from_single(api_key.as_deref().unwrap_or("local"))
+                } else {
+                    if let Some(key) = &api_key {
+                        std::env::set_var(config.env_key, key);
+                    }
+                    AuthData::from_env(config.env_key)
+                };
+                let endpoint = format!("{}/", config.endpoint.trim_end_matches('/'));
                 let adapter_kind = config.adapter_kind;
 
                 let target_resolver = ServiceTargetResolver::from_resolver_fn(
                     move |service_target: ServiceTarget| -> Result<ServiceTarget, genai::resolver::Error> {
                         let ServiceTarget { model, .. } = service_target;
                         Ok(ServiceTarget {
-                            endpoint: Endpoint::from_static(endpoint),
-                            auth: AuthData::from_env(auth_env_key),
+                            endpoint: Endpoint::from_owned(endpoint.clone()),
+                            auth: auth.clone(),
                             model: ModelIden::new(adapter_kind, model.model_name),
                         })
                     },
@@ -183,5 +195,16 @@ impl LumenProvider {
 impl std::fmt::Display for LumenProvider {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{} ({})", self.provider_name, self.get_model())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bonsai_uses_local_defaults() {
+        let provider = LumenProvider::new(ProviderType::Bonsai, None, None, None).unwrap();
+        assert_eq!(provider.to_string(), "Bonsai (local) (Ternary-Bonsai-27B)");
     }
 }

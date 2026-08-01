@@ -30,6 +30,10 @@ pub struct Cli {
     #[arg(short = 'm', long = "model")]
     pub model: Option<String>,
 
+    /// OpenAI-compatible API endpoint (used by local providers such as Bonsai)
+    #[arg(long)]
+    pub endpoint: Option<String>,
+
     /// Version control system to use (auto-detected if not specified)
     #[arg(value_enum, long = "vcs")]
     pub vcs: Option<VcsOverride>,
@@ -44,6 +48,7 @@ pub enum ProviderType {
     Groq,
     Claude,
     Ollama,
+    Bonsai,
     OpencodeZen,
     Openrouter,
     Deepseek,
@@ -61,6 +66,7 @@ impl FromStr for ProviderType {
             "groq" => Ok(ProviderType::Groq),
             "claude" => Ok(ProviderType::Claude),
             "ollama" => Ok(ProviderType::Ollama),
+            "bonsai" => Ok(ProviderType::Bonsai),
             "opencode-zen" => Ok(ProviderType::OpencodeZen),
             "openrouter" => Ok(ProviderType::Openrouter),
             "deepseek" => Ok(ProviderType::Deepseek),
@@ -181,5 +187,21 @@ mod tests {
             Commands::Diff { wrap, .. } => assert!(wrap),
             _ => panic!("expected diff command"),
         }
+    }
+
+    #[test]
+    fn test_bonsai_endpoint_parses() {
+        let cli = Cli::try_parse_from([
+            "lumen",
+            "--provider",
+            "bonsai",
+            "--endpoint",
+            "http://127.0.0.1:8081/v1",
+            "explain",
+        ])
+        .unwrap();
+
+        assert_eq!(cli.provider, Some(ProviderType::Bonsai));
+        assert_eq!(cli.endpoint.as_deref(), Some("http://127.0.0.1:8081/v1"));
     }
 }

@@ -46,6 +46,13 @@ pub const ALL_PROVIDERS: &[ProviderInfo] = &[
         env_key: "",
     },
     ProviderInfo {
+        id: "bonsai",
+        provider_type: ProviderType::Bonsai,
+        display_name: "Bonsai (local)",
+        default_model: "Ternary-Bonsai-27B",
+        env_key: "",
+    },
+    ProviderInfo {
         id: "opencode-zen",
         provider_type: ProviderType::OpencodeZen,
         display_name: "OpenCode Zen",

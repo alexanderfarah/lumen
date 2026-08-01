@@ -24,6 +24,9 @@ pub struct LumenConfig {
     #[serde(default = "default_api_key")]
     pub api_key: Option<String>,
 
+    #[serde(default = "default_endpoint")]
+    pub endpoint: Option<String>,
+
     #[serde(default = "default_draft_config")]
     pub draft: DraftConfig,
 
@@ -85,6 +88,10 @@ fn default_api_key() -> Option<String> {
     std::env::var("LUMEN_API_KEY").ok()
 }
 
+fn default_endpoint() -> Option<String> {
+    std::env::var("LUMEN_AI_ENDPOINT").ok()
+}
+
 fn deserialize_commit_types<'de, D>(deserializer: D) -> Result<String, D::Error>
 where
     D: Deserializer<'de>,
@@ -122,11 +129,13 @@ impl LumenConfig {
         let provider = cli.provider.as_ref().cloned().unwrap_or(config.provider);
         let api_key = cli.api_key.clone().or(config.api_key);
         let model = cli.model.clone().or(config.model);
+        let endpoint = cli.endpoint.clone().or(config.endpoint);
 
         Ok(LumenConfig {
             provider,
             model,
             api_key,
+            endpoint,
             draft: config.draft,
             theme: config.theme,
             wrap: config.wrap,
@@ -153,6 +162,7 @@ impl Default for LumenConfig {
             provider: default_ai_provider(),
             model: default_model(),
             api_key: default_api_key(),
+            endpoint: default_endpoint(),
             draft: default_draft_config(),
             theme: None,
             wrap: None,

@@ -61,7 +61,10 @@ impl ConfigureCommand {
     /// is local (e.g. Ollama).
     fn get_api_key(provider: &ProviderInfo) -> Result<Option<String>, LumenError> {
         if provider.env_key.is_empty() {
-            println!("\n  \x1b[2mOllama runs locally — no API key needed.\x1b[0m");
+            println!(
+                "\n  \x1b[2m{} runs locally — no API key needed.\x1b[0m",
+                provider.display_name
+            );
             return Ok(None);
         }
 

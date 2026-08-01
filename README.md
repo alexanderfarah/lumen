@@ -261,6 +261,7 @@ lumen -p openai -k "your-api-key" -m "gpt-5-mini" draft
 export LUMEN_AI_PROVIDER="openai"
 export LUMEN_API_KEY="your-api-key"
 export LUMEN_AI_MODEL="gpt-5-mini"
+export LUMEN_AI_ENDPOINT="http://127.0.0.1:8080/v1" # local providers only
 ```
 
 #### Supported Providers
@@ -275,8 +276,28 @@ export LUMEN_AI_MODEL="gpt-5-mini"
 | [xAI](https://x.ai/) `xai` | Yes | `grok-4`, `grok-4-mini`, `grok-4-mini-fast` (default: `grok-4-mini-fast`) |
 | [OpenCode Zen](https://opencode.ai/docs/zen) `opencode-zen` | Yes | [see list](https://opencode.ai/docs/zen#models) (default: `claude-sonnet-4-5`) |
 | [Ollama](https://github.com/ollama/ollama) `ollama` | No (local) | [see list](https://ollama.com/library) (default: `llama3.2`) |
+| [Bonsai](https://docs.prismml.com/models/bonsai-27b) `bonsai` | No (local) | `Ternary-Bonsai-27B` (default) |
 | [OpenRouter](https://openrouter.ai/) `openrouter` | Yes | [see list](https://openrouter.ai/models) (default: `anthropic/claude-sonnet-4.5`) |
 | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) `vercel` | Yes | [see list](https://vercel.com/docs/ai-gateway/supported-models) (default: `anthropic/claude-sonnet-4.5`) |
+
+#### Bonsai 27B local endpoints
+
+Lumen connects to an already-running OpenAI-compatible server; model download and server lifecycle stay with [Bonsai Demo](https://github.com/PrismML-Eng/Bonsai-demo).
+
+```bash
+# CUDA llama.cpp + PrismML DSpark (Bonsai Demo port 8080)
+BONSAI_SPECULATIVE=1 ./scripts/start_llama_server.sh
+lumen -p bonsai explain --query "Review this diff"
+
+# Apple Silicon MLX (Bonsai Demo port 8081)
+./scripts/start_mlx_server.sh
+lumen -p bonsai \
+  --endpoint http://127.0.0.1:8081/v1 \
+  -m prism-ml/Ternary-Bonsai-27B-mlx-2bit \
+  explain --query "Review this diff"
+```
+
+DSpark currently targets CUDA; PrismML does not expect a speedup on Apple Silicon. MLX uses its own endpoint without DSpark.
 
 ## Coding Agent Integrations 🔅
 
@@ -325,6 +346,7 @@ Lumen will load configurations in the following order of priority:
   "provider": "openai",
   "model": "gpt-5-mini",
   "api_key": "sk-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+  "endpoint": "http://127.0.0.1:8080/v1",
   "theme": "catppuccin-mocha",
   "wrap": true,
   "draft": {
