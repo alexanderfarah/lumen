@@ -308,18 +308,25 @@ agent finishes turn → !lumen diff → annotate → press `s`
 → stdout returns to the agent → agent fixes your notes
 ```
 
-The mechanics are just stdin/stdout — no plugins, no extensions:
+The universal integration is just stdin/stdout:
 
 - `s` in the diff TUI opens a confirmation modal. On `Enter`, lumen exits and writes the formatted annotations to stdout (the same text `y` copies to your clipboard).
 - The TUI auto-routes to `/dev/tty` when stdout is captured, so the agent receives clean text — no escape codes.
 
-Works with anything that has a shell-escape:
-
 | Agent | How to trigger |
 |-------|----------------|
+| Pi | `/lumen-review` with the [Pi extension](./integrations/pi/extension) |
 | Claude Code | `!lumen diff` |
 | Codex | `!lumen diff` |
 | Any agent with shell access | `lumen diff` from a tool/bash call |
+
+The Pi extension adds an interactive browser for changes, commits, branches, worktrees, and pull requests. Install it directly from this repository:
+
+```bash
+pi install git:github.com/alexanderfarah/lumen
+```
+
+It forwards only structured annotations to the agent, filtering terminal controls, progress spinners, and TUI metadata from stdout. See the [Pi extension documentation](./integrations/pi/extension/README.md) for usage and configuration.
 
 Annotate with `i` (selection / hunk / file), press `s` → `Enter` to send. Press `q` to dismiss without sending.
 

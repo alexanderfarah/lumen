@@ -1,0 +1,25 @@
+{
+  "name": "@alexanderfarah/pi-lumen-review",
+  "version": "0.1.0",
+  "description": "Browse and review Lumen diffs from Pi, then send annotations back to the agent",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/alexanderfarah/lumen/tree/main/integrations/pi/extension",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alexanderfarah/lumen.git",
+    "directory": "integrations/pi/extension"
+  },
+  "keywords": ["pi-package", "lumen", "code-review", "diff", "coding-agent"],
+  "pi": {
+    "extensions": ["./index.ts"]
+  },
+  "files": ["index.ts", "review-output.js", "README.md"],
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "scripts": {
+    "test": "node --test review-output.test.js"
+  }
+}
