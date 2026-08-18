@@ -1,0 +1,18 @@
+{
+  "name": "@alexanderfarah/lumen-pi-package",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package", "lumen", "code-review", "diff", "coding-agent"],
+  "pi": {
+    "extensions": ["./integrations/pi/extension/index.ts"]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "scripts": {
+    "test:pi-extension": "node --test integrations/pi/extension/review-output.test.js"
+  }
+}
